@@ -82,3 +82,106 @@ rpg_cli:
       description: "Records a canonical fact, public or private to one entity."
       scope: "'global' for public facts, or 'entity:<id>' for a private fact."
       fact: "The fact text, short and specific."
+
+  tui:
+    tagline: "The LLM narrates. The engine decides."
+    common:
+      close_hint: "Esc / Enter to close"
+      cancel: "Cancel"
+      back: "Back"
+    menu:
+      continue: "▶  Continue campaign"
+      new: "✦  New campaign"
+      demo: "◈  Quick demo (no LLM needed)"
+      settings: "⚙  Settings"
+      help: "?  Help"
+      about: "ⓘ  About"
+      quit: "⏻  Quit"
+      status: "model {model} · {url} · language {language}"
+      keys: "↑↓ move · Enter select · n new · c continue · d demo · s settings · l language · q quit"
+    new:
+      title: "✦ New campaign — Session Zero"
+      name: "Campaign name (letters, numbers, - and _)"
+      name_ph: "harbour-of-glass"
+      genre: "Genre / setting"
+      genre_ph: "gothic harbour mystery"
+      tone: "Tone (optional)"
+      tone_ph: "brooding, pulpy, comedic..."
+      mode: "Resolution system"
+      language: "Campaign language"
+      preset: "Use default stats & tracks (vigor/wits/nerve · hp/resolve)"
+      create: "Create & play"
+      err_name: "Use 1-40 letters, numbers, '-' or '_' (starting with a letter or number)."
+      err_exists: "A campaign with this name already exists."
+      err_genre: "Describe the genre or setting."
+      modes:
+        d20_target: "d20 vs target — heroic fantasy, classic"
+        2d6_tiers: "2d6 tiers — fast and fiction-first (PbtA style)"
+        d100_under: "d100 under skill — investigation and horror"
+        dice_pool: "dice pool — count successes, gritty and tactical"
+    load:
+      title: "▶ Continue a campaign"
+      row: "{name} — {genre} · {mode} · {entities} characters · {locations} places"
+    play:
+      title: "{name}"
+      welcome: "The table is set. Say what you do — the narrator answers, and the engine settles every roll."
+      empty_world: "The world is still empty. Describe your character and where the story begins; the narrator builds it with tools. (/help for commands)"
+      input_ph: "What do you do?  (/help for commands)"
+      scene: "SCENE"
+      party: "PARTY"
+      clocks: "CLOCKS"
+      events: "RECENT EVENTS"
+      no_scene: "No scene yet."
+      no_reply: "The narrator said nothing this time. Try again."
+      saved: "Snapshot #{id} saved."
+      unknown_cmd: "Unknown command {cmd}. Try /help."
+      help: |
+        /help   this list        /map   open the map          /who   list characters
+        /save   snapshot         /menu  back to the menu      /quit  exit
+        Esc skips the typing effect · Ctrl+S snapshot · F2 map · F1 help
+      thinking_lines:
+        - "The narrator is thinking..."
+        - "Rolling the bones in the dark..."
+        - "Consulting the rulebook..."
+        - "The world holds its breath..."
+      err_connect: "Could not reach the LLM at {url}. Is the server running? Check Settings → Test connection. ({detail})"
+      err_timeout: "The LLM took too long to answer. A smaller model or a larger timeout (Settings) may help."
+      err_http: "The LLM server answered with an error (HTTP {detail}). Check the model name in Settings."
+      err_other: "Something went wrong: {detail}"
+    map:
+      title: "◈ World map"
+      root: "World"
+      empty: "No locations yet — the narrator will create them as the story unfolds."
+      pick: "Select a place to see its details."
+      tags: "Tags"
+      exits: "Exits"
+      here: "Present"
+    settings:
+      title: "⚙ Settings"
+      base_url: "LLM endpoint (OpenAI-compatible)"
+      model: "Model"
+      api_key: "API key (stored in config.yaml with mode 600)"
+      timeout: "Timeout (seconds)"
+      language: "Interface & campaign default language"
+      test: "Test connection"
+      testing: "Contacting the endpoint..."
+      test_ok: "Connected: {count} model(s) available."
+      test_fail: "Could not connect ({detail})."
+      save: "Save"
+      saved: "Saved to {path}."
+    help:
+      title: "Keyboard shortcuts"
+      body: |
+        Menu      ↑↓ move · Enter select · n new · c continue · d demo · s settings · l language · q quit
+        Play      type to act · Enter send · Esc skip typing / back · Ctrl+S snapshot · F2 map · F1 help
+        Commands  /help /map /who /save /menu /quit
+        Anywhere  Ctrl+Q quits
+
+        The LLM never computes results: it narrates and calls tools, and the engine rolls dice and keeps state.
+    about:
+      title: "pclipg — Procedural CLI RPG"
+      body: |
+        A genre-agnostic toolkit for infinite RPG campaigns in your terminal with a local LLM.
+        Deterministic engine (dice, tracks, maps, saves) + narrator through tool calls.
+        Made by Dev's Café Community · MIT license.
+        UI built with Textual and Rich.

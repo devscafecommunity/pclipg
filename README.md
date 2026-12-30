@@ -1,101 +1,194 @@
-# Procedural CLI RPG (pclipg)
+<p align="center">
+  <img src="assets/banner.png" alt="pclipg — Procedural CLI RPG">
+</p>
 
-A genre-agnostic toolkit for playing procedural, infinite RPG campaigns in a
-terminal with a local LLM (Ollama, llama.cpp server, LM Studio, vLLM — any
-OpenAI-compatible `/chat/completions` endpoint with `tools=[...]`).
+<h1 align="center">pclipg</h1>
 
-The core idea: **the LLM never computes a result**. It narrates and
-role-plays through tool calls; a deterministic engine (dice, HP, maps, save
-files) is the single source of truth. This avoids the two classic failure
-modes of LLM-run RPGs: hallucinated math and the model silently rewriting
-canon in free text.
+<p align="center"><b>Your world, your rules. A deterministic RPG engine with an imaginative narrator.</b></p>
 
-## Why genre-agnostic
+<p align="center">
+  <a href="https://github.com/devscafecommunity/pclipg/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/devscafecommunity/pclipg/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="MIT" src="https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square"></a>
+  <a href="pyproject.toml"><img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue.svg?style=flat-square"></a>
+  <a href="https://textual.textualize.io/"><img alt="Textual" src="https://img.shields.io/badge/built%20with-Textual-7c3aed?style=flat-square"></a>
+  <a href="#status-and-direction"><img alt="status" src="https://img.shields.io/badge/status-early%20alpha-orange?style=flat-square"></a>
+</p>
 
-Nothing game-specific is hardcoded. A campaign defines its own rules via
-`init_ruleset` in a "Session Zero":
+<p align="center"><a href="README.pt-BR.md">Português do Brasil</a> · <a href="#quick-start">Quick start</a> · <a href="#terminal-interface">Interface</a> · <a href="#architecture">Architecture</a> · <a href="#development">Development</a></p>
 
-- **stats** — free list of attribute ids (`vigor`, `wits`, `nerve`, ...)
-- **tracks** — generic gauges with `min`/`max`/`on_zero` (HP, sanity, oxygen,
-  reputation — whatever the genre needs)
-- **resolution_mode** — pick the dice math: `d20_target`, `2d6_tiers`
-  (PbtA-style), `d100_under` (CoC/investigation), or `dice_pool`
-- **clocks** — Blades-in-the-Dark-style progress/threat trackers
+> [!TIP]
+> **See it in 30 seconds — no LLM needed:** `uv venv && uv pip install -e ".[dev]" && source .venv/bin/activate && pclipg tui --demo`
 
-The same engine runs high fantasy, cosmic horror, noir investigation,
-sci-fi, post-apoc, or slice-of-life without a single code change.
+## Why pclipg?
 
-## Language-agnostic by design
+A language model can bring a world to life, but it should not be trusted to do the dice math or quietly rewrite established facts. **pclipg keeps the engine as the source of truth:** the LLM narrates and requests tool calls; the host validates them and resolves game mechanics.
 
-Every string shown to the LLM (system prompts, tool descriptions) or to the
-human (CLI messages) is pulled from `locales/<language>.yaml` through
-`rpg_cli.i18n.I18n`, never hardcoded in Python. `config.yaml`'s `language`
-field (default `en`) controls all of it — set it to `pt`, or add a new
-`locales/<code>.yaml`, to run a campaign without ever "poisoning" the model
-into replying in English when the table plays in another language. Falls
-back to English for a missing locale file or an individual missing key.
-
-## Architecture
-
-```
-[CLI]  <-->  [Session / turn scheduler]  <-->  [LLM client (OpenAI-compatible)]
-                       |
-                       v  (validated tool calls only)
-             [ToolRouter -> Storage (SQLite)]
-              engine/dice.py    — resolution engines + RNG
-              engine/storage.py — campaign state, event log, snapshots
-              engine/mapgen.py  — location graph + ASCII render
+```text
+Player ↔ Terminal interface ↔ Session / turn scheduler ↔ LLM narrator
+                                      │                  (tool calls)
+                                      ▼
+                            Tool router → Game engine → SQLite
+                            dice · tracks · maps · facts
 ```
 
-### The 8 agnostic tools
+- **Play your genre:** define attributes, tracks, clocks and resolution rules for fantasy, horror, sci-fi, or anything in between.
+- **A lively terminal:** an animated Textual interface, with an LLM-free scripted demo.
+- **Eight game tools:** keep dice, entities, locations and campaign facts grounded in state.
+- **Separate knowledge:** role-specific context and tools help prevent AI players from acting on private information.
+- **Your language, your model:** English and Brazilian Portuguese locales; OpenAI-compatible endpoints. The concise tool errors are designed with smaller 7B–14B local models in mind, not a guarantee of model performance.
 
-| Tool | Does |
+## Screenshots
+
+| Menu | Play |
 |---|---|
-| `init_ruleset` | Defines stats/tracks/resolution_mode/language for the campaign (Session Zero) |
-| `upsert_entity` | Creates/updates a PC, NPC, faction, or object |
-| `modify_track` | Changes a gauge (HP, sanity, fuel...), clamped to bounds, reports `on_zero` triggers |
-| `roll_check` | Runs a deterministic check in the campaign's `resolution_mode` |
-| `tick_clock` | Creates/advances a progress or threat clock |
-| `upsert_location` | Creates/updates a map node (room, sector, district...) |
-| `move_entity` | Moves an entity, returns the visible scene |
-| `log_fact` | Records a canonical fact, `global` or private to one `entity:<id>` (prevents meta-gaming) |
+| <img src="docs/screenshots/menu.svg" alt="Animated main menu" width="480"> | <img src="docs/screenshots/play.svg" alt="Story and game panels" width="480"> |
+| Animated welcome | Story, dice and campaign state |
 
-Every handler returns `{"ok": true, ...}` or `{"ok": false, "error": "...",
-"valid_ids": [...]}` so a small 7B-14B local model gets a short, correctable
-error instead of a crash, per the "post-validation on the host" rule.
-
-### Turn scheduler & anti-meta-gaming
-
-Each turn has a `controller` (`human`, `llm_gm`, `llm_player`) and only gets
-the tools/context appropriate to that role:
-
-- **Narrator (`llm_gm`)** — full state: all facts (public + private), all
-  clocks, recent events, and all 8 tools.
-- **AI player (`llm_player`)** — only its own sheet, the scene it occupies,
-  and facts scoped to `global` or `entity:<its own id>`. Only
-  `roll_check`, `move_entity`, `log_fact` are exposed — it cannot touch the
-  ruleset or other entities' state directly.
-- **Human** — free text, translated into tool calls by whichever LLM role is
-  active that turn.
+| Map | New campaign | Settings |
+|---|---|---|
+| <img src="docs/screenshots/map.svg" alt="Location map" width="320"> | <img src="docs/screenshots/new.svg" alt="New campaign form" width="320"> | <img src="docs/screenshots/settings.svg" alt="Settings screen" width="320"> |
+| Explore locations | Session Zero | Configure your endpoint |
 
 ## Quick start
 
+Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/). From a clone of this repository:
+
 ```bash
 uv venv && uv pip install -e ".[dev]"
-cp config.example.yaml config.yaml   # set language + your local LLM endpoint
-pclipg --config config.yaml init my_campaign --genre "noir investigation" --resolution-mode d100_under
-pclipg --config config.yaml map my_campaign
+source .venv/bin/activate
+cp config.example.yaml config.yaml
+pclipg tui --demo
 ```
 
-## Tests
+Try the scripted demo without an LLM. It uses temporary files and does not modify your saved campaigns. For a real campaign, configure an endpoint and model in `config.yaml` or in Settings, then run `pclipg`. You can use Ollama, llama.cpp server, LM Studio, vLLM, or another endpoint supporting OpenAI-compatible `/chat/completions` and `tools=[...]`.
+
+Alternatively, create a standard virtual environment and install with pip:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+## Terminal interface
+
+Run `pclipg` in a terminal or explicitly use `pclipg tui`. With no subcommand outside a terminal, `pclipg` prints help instead. The menu offers Continue, New Campaign, Quick Demo, Settings, Help, About and Quit. Its violet-to-cyan banner glows and its subtitle is typed on screen.
+
+| Menu key | Action | Menu key | Action |
+|---|---|---|---|
+| `n` | New campaign | `c` | Continue a saved campaign |
+| `d` | Scripted demo | `s` | Settings |
+| `l` | Cycle languages live | `h` | Help |
+| `a` | About | `q` | Quit |
+
+**Session Zero** collects a name, genre, tone, resolution mode and language. You can opt into default attributes (`vigor`, `wits`, `nerve`) and tracks (`hp`, `resolve`). Continue lists saved campaigns.
+
+**Play** shows a typewriter-style story log, an animated thinking indicator, scene, party, clocks and recent events. Dice animation ends on the actual engine result; track bars animate and change color. The map displays the location graph as a tree, marks the current location with ★ and shows details on selection. Network and LLM errors are displayed in the interface.
+
+| In play | Action |
+|---|---|
+| `Esc` | Skip narration typing; otherwise return to the menu when not busy |
+| `Ctrl+S` | Save a snapshot |
+| `F2` / `F1` | Map / help |
+| `Ctrl+Q` | Quit |
+| `/help`, `/map`, `/who` | Help, map, entities |
+| `/save`, `/menu`, `/quit` | Snapshot, return to menu, quit |
+
+Settings edits the endpoint, model, API key, timeout and language. **Test connection** queries `/models`; **Save** writes the selected config file (default `config.yaml`), preserving other keys and attempting to set permissions to `600`.
+
+### Manual commands
+
+The manual CLI remains available. `--config` is a global option, before the subcommand:
+
+```bash
+pclipg --config config.yaml init my_campaign --genre "noir investigation" --resolution-mode d100_under
+pclipg --config config.yaml map my_campaign
+pclipg --config config.yaml who my_campaign
+pclipg --config config.yaml turn my_campaign --actor narrator --controller llm_gm --message "Set the scene"
+pclipg --config config.yaml save my_campaign
+```
+
+`init`, `map`, `who` and `save` do not require an LLM; `turn` runs one LLM-driven turn. Use `pclipg --help` and `pclipg <command> --help` for options.
+
+## Configuration
+
+Copy `config.example.yaml` to `config.yaml` and adjust it for your server. For example:
+
+```yaml
+language: en
+llm:
+  base_url: "http://localhost:11434/v1"
+  api_key: "ollama"  # placeholder for many local servers
+  model: "llama3.1:8b"
+  tool_call_temperature: 0.2
+  narration_temperature: 0.8
+  timeout_s: 120
+storage:
+  saves_dir: "saves"
+autopilot:
+  max_turns: 20
+```
+
+To disable animations and show their final state immediately, set `TEXTUAL_ANIMATIONS=none` or `PCLIPG_NO_ANIM=1` when launching the interface. Keep API keys private.
+
+## Architecture
+
+The session scheduler connects the interface and LLM client to a `ToolRouter`. The engine handles dice and RNG (`engine/dice.py`), campaign state, event log and snapshots in SQLite (`engine/storage.py`), and location graphs and ASCII maps (`engine/mapgen.py`).
+
+### Eight genre-agnostic tools
+
+| Tool | Responsibility |
+|---|---|
+| `init_ruleset` | Define campaign attributes, tracks, resolution mode and language |
+| `upsert_entity` | Create or update a PC, NPC, faction or object |
+| `modify_track` | Change a bounded track and report `on_zero` triggers |
+| `roll_check` | Resolve a check using the campaign's dice system |
+| `tick_clock` | Create or advance a progress or threat clock |
+| `upsert_location` | Create or update a location node |
+| `move_entity` | Move an entity and return the visible scene |
+| `log_fact` | Record a global or entity-private canonical fact |
+
+Session Zero can define free-form stats, bounded tracks with `on_zero` behavior, and clocks. Resolution modes are `d20_target`, `2d6_tiers`, `d100_under` and `dice_pool`. Tool handlers return structured success or error responses so the model can correct invalid calls.
+
+### Turns and knowledge boundaries
+
+- **Narrator (`llm_gm`):** full state, including private facts, clocks and recent events; all eight tools.
+- **AI player (`llm_player`):** its own sheet, current scene, global facts and its own private facts. Its tools are limited to `roll_check`, `move_entity` and `log_fact`.
+- **Human:** free text is handled by the active LLM role.
+
+These boundaries are intended to reduce meta-gaming; they do not guarantee a model will always behave as intended.
+
+### Languages
+
+`locales/en.yaml` and `locales/pt.yaml` provide prompts, tool descriptions and interface messages, including the `tui.*` keys. `language` selects the locale; missing files or keys fall back to English. The scripted demo also contains fixed English story content.
+
+## Development
+
+```text
+src/rpg_cli/engine/  dice, storage and maps
+src/rpg_cli/llm/     client, roles and tool schemas
+src/rpg_cli/tools/   tool handlers
+src/rpg_cli/tui/     Textual screens, widgets and services
+locales/             translations
+tests/               engine, CLI and interface tests
+```
+
+Install the development dependencies as shown above, then run:
 
 ```bash
 pytest
 ```
 
-## Status
+The suite includes Textual pilot tests. Runtime dependencies are PyYAML, HTTPX, Click, Rich and Textual (`>=8.0,<9.0`); development dependencies include pytest and pytest-cov. CI runs through GitHub Actions.
 
-Early skeleton: engine (dice, storage, maps), the 8 tool handlers, i18n, and
-a manual CLI are implemented and tested. The interactive `turn`/`play` loop
-against a running local LLM is wired but exploratory — try it against
-Ollama/llama.cpp and expect to iterate on prompts per model size.
+To add a language, create `locales/<code>.yaml` based on an existing locale, translate prompts, tool descriptions, CLI messages and the `tui` section, and select the code in configuration. Contributions are welcome: open an issue or pull request, explain the change and include relevant tests.
+
+## Status and direction
+
+**Early skeleton:** the engine (dice, storage and maps), eight tool handlers, i18n and manual CLI are implemented and tested. The Textual interface and its scripted demo are also implemented, with interface tests. The end-to-end game loop against a real local LLM remains **exploratory**; expect to iterate on prompts and behavior for different model sizes and servers.
+
+Possible future work includes refining prompts, improving the game loop and broadening model interoperability; these are ideas, not promised features.
+
+## License and credits
+
+MIT. Built by **Dev's Café Community**, with [Textual](https://textual.textualize.io/) and [Rich](https://rich.readthedocs.io/).
