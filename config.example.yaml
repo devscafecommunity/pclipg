@@ -1,0 +1,21 @@
+# Language: en | pt | ... (any locale with a matching file in locales/<code>.yaml)
+# Falls back to "en" if the file is missing. This drives system prompts, tool
+# descriptions sent to the LLM, and CLI messages — never hardcode a language
+# in code, always read it from here so the model isn't "poisoned" with a
+# fixed language regardless of the campaign's actual language.
+language: en
+
+llm:
+  # Any OpenAI-compatible chat completions endpoint (Ollama, llama.cpp server, LM Studio).
+  base_url: "http://localhost:11434/v1"
+  api_key: "ollama"          # placeholder, most local servers ignore this
+  model: "llama3.1:8b"
+  tool_call_temperature: 0.2
+  narration_temperature: 0.8
+  timeout_s: 120
+
+storage:
+  saves_dir: "saves"
+
+autopilot:
+  max_turns: 20

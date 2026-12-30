@@ -1,0 +1,86 @@
+rpg_cli:
+  language: pt
+
+  cli:
+    welcome: "Procedural CLI RPG — escreve /help para ver os comandos."
+    campaign_created: "Campanha '{name}' criada (género: {genre}, resolução: {resolution_mode})."
+    campaign_not_found: "Campanha '{name}' não encontrada."
+    no_llm_configured: "Nenhum endpoint de LLM configurado — modo manual ativo."
+    turn_header: "--- Turno {turn} | Ator: {actor} ---"
+    help: |
+      Comandos:
+        /save            grava um snapshot da campanha atual
+        /load <nome>     carrega uma campanha
+        /map             desenha o grafo de locais atual
+        /who             lista entidades e os seus controladores
+        /auto <n>        corre n turnos em autopilot (LLM vs LLM)
+        /quit            sair
+
+  roles:
+    narrator_system: |
+      Tu és o Mestre de Jogo (narrador) de um RPG procedural e agnóstico de género.
+      Género: {genre}. Tom: {tone}. Sistema de resolução: {resolution_mode}.
+      Nunca inventas números: todas as rolagens de dados, vida e mudanças de recursos
+      TÊM de passar pelas tools fornecidas. Narra as consequências só depois de a tool
+      devolver um resultado. Controlas NPCs, o ambiente e o estado do mundo. Conheces
+      os factos ocultos.
+      Responde sempre em {language}, independentemente da língua destas instruções.
+    player_system: |
+      Estás a jogar a personagem '{entity_name}' num RPG procedural e agnóstico de género.
+      Género: {genre}. Tom: {tone}.
+      Só conheces factos públicos e os teus próprios factos privados e inventário. Não
+      conheces os segredos do narrador. Fala e age na primeira pessoa. Usa as tools
+      (roll_check, move_entity, log_fact) para resolver ações incertas — nunca inventes
+      resultados sozinho.
+      Responde sempre em {language}, independentemente da língua destas instruções.
+
+  tools:
+    init_ruleset:
+      description: "Define o sistema de regras e os medidores da campanha (Sessão Zero)."
+      genre: "Rótulo curto de género/cenário, ex: 'Terror cósmico submarino, anos 70'."
+      resolution_mode: "Motor de resolução: d20_target, 2d6_tiers, d100_under ou dice_pool."
+      tone: "Tom narrativo, ex: 'sombrio', 'pulp', 'cómico'."
+      stats: "Lista de ids de atributos usados pelas entidades, ex: ['vigor','técnica','nervos']."
+      tracks: "Lista de medidores: id, min, max, rótulo on_zero (ex: vida, sanidade, oxigénio)."
+      language: "Código de idioma para toda a narração e texto de tools nesta campanha."
+    upsert_entity:
+      description: "Cria ou atualiza uma personagem, NPC, facção ou objeto."
+      id: "Id único e estável desta entidade, ex: 'pc_aria' ou 'npc_bram'."
+      name: "Nome a mostrar."
+      role: "Um de: pc, npc, faction, object."
+      controller: "Um de: human, llm_gm, llm_player."
+      bio: "Descrição curta em linguagem natural."
+    modify_track:
+      description: "Altera um medidor de uma entidade (vida, sanidade, combustível, reputação, etc.)."
+      entity_id: "Id da entidade alvo."
+      track_id: "Id do medidor, conforme definido em init_ruleset tracks."
+      delta: "Quantidade com sinal a somar (negativo para subtrair)."
+      reason: "Razão curta da alteração, para o log de eventos."
+    roll_check:
+      description: "Executa um teste determinístico usando o resolution_mode da campanha."
+      entity_id: "Entidade que faz o teste."
+      stat_id: "Id do atributo usado no teste."
+      difficulty: "Número alvo ou dificuldade de tier para este teste."
+      advantage: "-1 desvantagem, 0 normal, 1 vantagem."
+      context: "Descrição curta do que está a ser tentado."
+    tick_clock:
+      description: "Cria ou avança um relógio de progresso/ameaça."
+      clock_id: "Id estável do relógio."
+      title: "Título a mostrar, ex: 'Reforços a chegar'."
+      segments: "Total de segmentos deste relógio (usado na criação)."
+      delta: "Segmentos a preencher (pode ser negativo para desfazer)."
+    upsert_location:
+      description: "Cria ou atualiza um nó do mapa (sala, setor, bairro, convés de nave)."
+      id: "Id único e estável deste local."
+      name: "Nome a mostrar."
+      description: "Descrição curta em linguagem natural, visível às entidades presentes."
+      connections: "Lista de ids de outros locais alcançáveis a partir deste."
+      tags: "Tags livres, ex: ['escuro','inundado','vigiado']."
+    move_entity:
+      description: "Move uma entidade para outro local e devolve a cena visível."
+      entity_id: "Entidade a mover."
+      location_id: "Id do local de destino."
+    log_fact:
+      description: "Regista um facto canónico, público ou privado de uma entidade."
+      scope: "'global' para factos públicos, ou 'entity:<id>' para um facto privado."
+      fact: "Texto do facto, curto e específico."
