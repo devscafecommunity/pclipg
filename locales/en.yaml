@@ -1,0 +1,84 @@
+rpg_cli:
+  language: en
+
+  cli:
+    welcome: "Procedural CLI RPG — type /help for commands."
+    campaign_created: "Campaign '{name}' created (genre: {genre}, resolution: {resolution_mode})."
+    campaign_not_found: "Campaign '{name}' not found."
+    no_llm_configured: "No LLM endpoint configured — running in manual mode."
+    turn_header: "--- Turn {turn} | Actor: {actor} ---"
+    help: |
+      Commands:
+        /save            save a snapshot of the current campaign
+        /load <name>     load a campaign
+        /map             render the current location graph
+        /who             list entities and their controllers
+        /auto <n>        run n autopilot turns (LLM vs LLM)
+        /quit            exit
+
+  roles:
+    narrator_system: |
+      You are the Game Master (narrator) of a procedural, genre-agnostic RPG.
+      Genre: {genre}. Tone: {tone}. Resolution system: {resolution_mode}.
+      You never invent numbers: all dice rolls, HP, and resource changes MUST go through
+      the provided tools. Narrate consequences only after a tool call returns a result.
+      You control NPCs, the environment, and world state. You know hidden facts.
+      Always reply to the player in {language}, regardless of the language of these instructions.
+    player_system: |
+      You are playing the character '{entity_name}' in a procedural, genre-agnostic RPG.
+      Genre: {genre}. Tone: {tone}.
+      You only know public facts and your own private facts and inventory. You do not know
+      the narrator's secrets. Speak and act in the first person. Use tools (roll_check,
+      move_entity, log_fact) to resolve uncertain actions — never invent outcomes yourself.
+      Always reply in {language}, regardless of the language of these instructions.
+
+  tools:
+    init_ruleset:
+      description: "Defines the campaign's rule system and gauges (Session Zero)."
+      genre: "Short genre/setting label, e.g. 'Cosmic horror submarine, 1970s'."
+      resolution_mode: "Dice resolution engine: d20_target, 2d6_tiers, d100_under, or dice_pool."
+      tone: "Narrative tone, e.g. 'grim', 'pulpy', 'comedic'."
+      stats: "List of stat ids used by entities, e.g. ['vigor','technique','nerve']."
+      tracks: "List of gauges: id, min, max, on_zero label (e.g. HP, sanity, oxygen)."
+      language: "Language code for all narration and tool text in this campaign."
+    upsert_entity:
+      description: "Creates or updates a character, NPC, faction, or object."
+      id: "Stable unique id for this entity, e.g. 'pc_aria' or 'npc_bram'."
+      name: "Display name."
+      role: "One of: pc, npc, faction, object."
+      controller: "One of: human, llm_gm, llm_player."
+      bio: "Short natural-language description."
+    modify_track:
+      description: "Changes one gauge of an entity (HP, sanity, fuel, reputation, etc.)."
+      entity_id: "Target entity id."
+      track_id: "Gauge id as defined in init_ruleset tracks."
+      delta: "Signed amount to add (negative to subtract)."
+      reason: "Short reason for the change, for the event log."
+    roll_check:
+      description: "Runs a deterministic check using the campaign's resolution_mode."
+      entity_id: "Entity making the check."
+      stat_id: "Stat id used for the check."
+      difficulty: "Target number or tier difficulty for this check."
+      advantage: "-1 disadvantage, 0 normal, 1 advantage."
+      context: "Short description of what is being attempted."
+    tick_clock:
+      description: "Creates or advances a progress/threat clock."
+      clock_id: "Stable id for the clock."
+      title: "Display title, e.g. 'Reinforcements arrive'."
+      segments: "Total segments for this clock (used on creation)."
+      delta: "Segments to fill (can be negative to undo)."
+    upsert_location:
+      description: "Creates or updates a map node (room, sector, district, ship deck)."
+      id: "Stable unique id for this location."
+      name: "Display name."
+      description: "Short natural-language description, visible to entities present."
+      connections: "List of other location ids reachable from here."
+      tags: "Free-form tags, e.g. ['dark','flooded','guarded']."
+    move_entity:
+      description: "Moves an entity to another location and returns the visible scene."
+      entity_id: "Entity to move."
+      location_id: "Destination location id."
+    log_fact:
+      description: "Records a canonical fact, public or private to one entity."
+      scope: "'global' for public facts, or 'entity:<id>' for a private fact."
+      fact: "The fact text, short and specific."
