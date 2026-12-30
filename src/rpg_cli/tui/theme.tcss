@@ -1,0 +1,68 @@
+/* pclipg — "midnight ink" theme: deep indigo background, violet/cyan accents, gold highlights. */
+$pc-bg: #0d0b1a;
+$pc-panel: #15122b;
+$pc-panel-hi: #1d1940;
+$pc-violet: #9b6dff;
+$pc-cyan: #4fd1c5;
+$pc-gold: #ffd166;
+$pc-rose: #ff6b86;
+$pc-muted: #8a86a8;
+
+Screen { background: $pc-bg; color: #e9e6ff; }
+
+/* ---------- menu ---------- */
+#menu-root { align: center middle; width: 100%; height: 100%; }
+#menu-box { width: 74; height: auto; align-horizontal: center; }
+Banner { width: 100%; content-align: center middle; height: 7; }
+#tagline { width: 100%; text-align: center; color: $pc-muted; height: 1; margin-bottom: 1; }
+#menu { width: 46; height: auto; max-height: 14; background: $pc-panel; border: round $pc-violet; padding: 0 2; }
+#menu:focus { border: round $pc-cyan; }
+#menu > .option-list--option-highlighted { background: $pc-violet 35%; color: $pc-gold; text-style: bold; }
+#menu > .option-list--option-hover { background: $pc-violet 20%; }
+#menu-status { width: 100%; text-align: center; color: $pc-muted; margin-top: 1; height: auto; }
+#menu-keys { width: 100%; text-align: center; color: #6c688a; height: auto; margin-top: 1; }
+
+/* ---------- forms / modals ---------- */
+.form-screen { align: center middle; }
+.form { width: 76; height: auto; max-height: 100%; background: $pc-panel; border: round $pc-violet; padding: 1 3; overflow-y: auto; }
+.form-title { text-style: bold; color: $pc-gold; margin-bottom: 1; }
+.form Label { color: $pc-muted; margin-top: 1; }
+.form Input, .form Select { margin-bottom: 0; }
+.form Input:focus { border: tall $pc-cyan; }
+.buttons { height: auto; margin-top: 2; align-horizontal: right; }
+.buttons Button { margin-left: 2; }
+Button.-primary { background: $pc-violet; color: white; }
+.error { color: $pc-rose; height: auto; margin-top: 1; }
+.ok { color: $pc-cyan; height: auto; margin-top: 1; }
+.hint { color: $pc-muted; margin-top: 1; }
+InfoModal { align: center middle; background: $pc-bg 70%; }
+#info-box { width: 72; height: auto; max-height: 90%; background: $pc-panel; border: double $pc-gold; padding: 1 3; overflow-y: auto; }
+
+/* ---------- play ---------- */
+#play { height: 100%; }
+#main { width: 1fr; height: 100%; padding: 0 1; }
+#play-title { color: $pc-gold; text-style: bold; height: 1; margin: 0; }
+StoryLog { height: 1fr; background: $pc-panel; border: round $pc-violet 60%; padding: 0 2; scrollbar-color: $pc-violet; }
+.msg { margin: 1 0 0 0; }
+.you { color: $pc-cyan; text-style: bold; }
+.narration { color: #f1eeff; }
+.tool { color: $pc-muted; margin: 0; }
+.tool-bad { color: $pc-rose; margin: 0; }
+.error-line { color: $pc-rose; }
+.system { color: $pc-gold; }
+DiceTray { height: 1; color: $pc-gold; margin: 0; }
+#thinking { height: 1; color: $pc-violet; text-style: italic; }
+#action { margin: 0; border: tall $pc-violet 60%; height: 3; }
+#action:focus { border: tall $pc-cyan; }
+#side { width: 40; height: 100%; padding: 0 1; }
+.panel { background: $pc-panel; border: round $pc-violet 60%; padding: 0 1; margin-bottom: 1; height: auto; }
+.panel-title { color: $pc-cyan; text-style: bold; height: 1; }
+Gauge, ClockBar { height: auto; margin-bottom: 0; }
+.entity-name { color: $pc-gold; text-style: bold; margin-top: 1; }
+
+/* ---------- map ---------- */
+#map-row { height: 1fr; }
+#map-tree { width: 1fr; background: $pc-panel; border: round $pc-violet; margin: 0 1; }
+#map-detail { width: 46; background: $pc-panel; border: round $pc-cyan; padding: 1 2; margin-right: 1; }
+.screen-title { color: $pc-gold; text-style: bold; padding: 0 2; height: 2; }
+.keys-line { color: $pc-muted; text-align: center; height: 1; }

@@ -84,3 +84,106 @@ rpg_cli:
       description: "Regista um facto canónico, público ou privado de uma entidade."
       scope: "'global' para factos públicos, ou 'entity:<id>' para um facto privado."
       fact: "Texto do facto, curto e específico."
+
+  tui:
+    tagline: "O LLM narra. O motor decide."
+    common:
+      close_hint: "Esc / Enter para fechar"
+      cancel: "Cancelar"
+      back: "Voltar"
+    menu:
+      continue: "▶  Continuar campanha"
+      new: "✦  Nova campanha"
+      demo: "◈  Demonstração rápida (sem LLM)"
+      settings: "⚙  Configurações"
+      help: "?  Ajuda"
+      about: "ⓘ  Sobre"
+      quit: "⏻  Sair"
+      status: "modelo {model} · {url} · idioma {language}"
+      keys: "↑↓ mover · Enter escolher · n nova · c continuar · d demo · s config · l idioma · q sair"
+    new:
+      title: "✦ Nova campanha — Sessão Zero"
+      name: "Nome da campanha (letras, números, - e _)"
+      name_ph: "porto-de-vidro"
+      genre: "Género / cenário"
+      genre_ph: "mistério gótico num porto"
+      tone: "Tom (opcional)"
+      tone_ph: "sombrio, pulp, cómico..."
+      mode: "Sistema de resolução"
+      language: "Idioma da campanha"
+      preset: "Usar atributos e medidores padrão (vigor/wits/nerve · hp/resolve)"
+      create: "Criar e jogar"
+      err_name: "Use de 1 a 40 letras, números, '-' ou '_' (começando por letra ou número)."
+      err_exists: "Já existe uma campanha com este nome."
+      err_genre: "Descreva o género ou cenário."
+      modes:
+        d20_target: "d20 contra alvo — fantasia heroica, clássico"
+        2d6_tiers: "2d6 por níveis — rápido e focado na ficção (estilo PbtA)"
+        d100_under: "d100 abaixo da perícia — investigação e terror"
+        dice_pool: "reserva de dados — conta sucessos, cru e tático"
+    load:
+      title: "▶ Continuar uma campanha"
+      row: "{name} — {genre} · {mode} · {entities} personagens · {locations} locais"
+    play:
+      title: "{name}"
+      welcome: "A mesa está pronta. Diga o que faz — o narrador responde e o motor resolve cada dado."
+      empty_world: "O mundo ainda está vazio. Descreva o seu personagem e onde a história começa; o narrador monta tudo com ferramentas. (/help para comandos)"
+      input_ph: "O que faz?  (/help para comandos)"
+      scene: "CENA"
+      party: "GRUPO"
+      clocks: "RELÓGIOS"
+      events: "EVENTOS RECENTES"
+      no_scene: "Ainda sem cena."
+      no_reply: "O narrador não disse nada desta vez. Tente de novo."
+      saved: "Snapshot #{id} gravado."
+      unknown_cmd: "Comando {cmd} desconhecido. Tente /help."
+      help: |
+        /help   esta lista       /map   abre o mapa           /who   lista personagens
+        /save   snapshot         /menu  volta ao menu         /quit  sai
+        Esc pula o efeito de digitação · Ctrl+S snapshot · F2 mapa · F1 ajuda
+      thinking_lines:
+        - "O narrador está a pensar..."
+        - "Lançando os ossos no escuro..."
+        - "Consultando o livro de regras..."
+        - "O mundo contém a respiração..."
+      err_connect: "Não foi possível contactar o LLM em {url}. O servidor está a correr? Veja Configurações → Testar ligação. ({detail})"
+      err_timeout: "O LLM demorou demasiado a responder. Um modelo menor ou um tempo limite maior (Configurações) pode ajudar."
+      err_http: "O servidor do LLM respondeu com erro (HTTP {detail}). Confira o nome do modelo nas Configurações."
+      err_other: "Algo correu mal: {detail}"
+    map:
+      title: "◈ Mapa do mundo"
+      root: "Mundo"
+      empty: "Ainda sem locais — o narrador cria-os à medida que a história avança."
+      pick: "Escolha um local para ver os detalhes."
+      tags: "Etiquetas"
+      exits: "Saídas"
+      here: "Presentes"
+    settings:
+      title: "⚙ Configurações"
+      base_url: "Endpoint do LLM (compatível com OpenAI)"
+      model: "Modelo"
+      api_key: "Chave de API (guardada em config.yaml com permissão 600)"
+      timeout: "Tempo limite (segundos)"
+      language: "Idioma da interface e padrão das campanhas"
+      test: "Testar ligação"
+      testing: "A contactar o endpoint..."
+      test_ok: "Ligado: {count} modelo(s) disponível(is)."
+      test_fail: "Não foi possível ligar ({detail})."
+      save: "Guardar"
+      saved: "Guardado em {path}."
+    help:
+      title: "Atalhos de teclado"
+      body: |
+        Menu      ↑↓ mover · Enter escolher · n nova · c continuar · d demo · s config · l idioma · q sair
+        Jogo      escreva para agir · Enter envia · Esc pula digitação / volta · Ctrl+S snapshot · F2 mapa · F1 ajuda
+        Comandos  /help /map /who /save /menu /quit
+        Sempre    Ctrl+Q sai
+
+        O LLM nunca calcula resultados: narra e chama ferramentas; o motor lança os dados e guarda o estado.
+    about:
+      title: "pclipg — Procedural CLI RPG"
+      body: |
+        Um toolkit agnóstico de género para campanhas de RPG infinitas no terminal com um LLM local.
+        Motor determinístico (dados, medidores, mapas, saves) + narrador por chamadas de ferramentas.
+        Feito pela Dev's Café Community · licença MIT.
+        Interface feita com Textual e Rich.

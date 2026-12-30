@@ -4,14 +4,17 @@ Two tiers:
   - manual commands (`init`, `entity`, `loc`, `roll`) work with zero LLM,
     driving the deterministic engine directly — useful for testing a
     ruleset or running a fully human-GM'd game.
-  - `play` starts an interactive loop that talks to an OpenAI-compatible
-    local LLM (Ollama/llama.cpp/LM Studio) for narrator/player turns.
+  - `turn` runs one LLM-driven turn against an OpenAI-compatible local LLM
+    (Ollama/llama.cpp/LM Studio) for narrator/player turns.
+  - `tui` (also what bare `pclipg` opens in a terminal) is the animated
+    full-screen menu: wizard, campaign list, play screen, map and settings.
 
 All strings shown to the user go through I18n (config.language), defaulting
 to English.
 """
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import click
@@ -37,14 +40,35 @@ def _db_path(cfg: AppConfig, campaign: str) -> Path:
     return cfg.saves_dir / f"{campaign}.sqlite3"
 
 
-@click.group()
+@click.group(invoke_without_command=True)
 @click.option("--config", "config_path", default=None, help="Path to config.yaml")
 @click.pass_context
 def main(ctx: click.Context, config_path: str | None):
-    """Procedural CLI RPG — genre-agnostic toolkit to play RPGs with local LLMs."""
+    """Procedural CLI RPG — genre-agnostic toolkit to play RPGs with local LLMs.
+
+    Run without a command in a terminal to open the interactive menu.
+    """
     cfg, i18n = _load(config_path)
-    ctx.obj = {"config": cfg, "i18n": i18n}
+    ctx.obj = {"config": cfg, "i18n": i18n, "config_path": config_path}
+    if ctx.invoked_subcommand is None:
+        if sys.stdin.isatty() and sys.stdout.isatty():
+            from rpg_cli.tui import run_tui
+
+            run_tui(config_path)
+        else:
+            click.echo(ctx.get_help())
+        return
     console.print(i18n.t("cli.welcome"))
+
+
+@main.command()
+@click.option("--demo", is_flag=True, help="Try the interface with a scripted demo (no LLM needed; nothing is saved).")
+@click.pass_context
+def tui(ctx: click.Context, demo: bool):
+    """Open the interactive, animated terminal interface."""
+    from rpg_cli.tui import run_tui
+
+    run_tui(ctx.obj["config_path"], demo=demo)
 
 
 @main.command()
